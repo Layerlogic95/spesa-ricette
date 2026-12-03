@@ -11,7 +11,11 @@ const note = (t, m) => console.log(`::notice title=${t}::${String(m).replace(/\r
     const p = await collectMigros(10, ["spaghetti", "mozzarella", "pomodori"], dbg);
     const priced = p.filter(x => x.price);
     note("Migros", `${p.length} prodotti, ${priced.length} con prezzo. Esempi: ` + p.slice(0, 6).map(x => `${x.name} ${x.pack} ${x.price ?? "?"}`).join(" | "));
-    note("Migros scheda grezza", JSON.stringify(dbg.card || null));
+    const c = dbg.card || {};
+    note("Migros chiavi", Object.keys(c).join(", "));
+    const off = JSON.stringify(c.offer || null);
+    for (let i = 0; i < Math.min(off.length, 3600); i += 850) note("Migros offer " + i, off.slice(i, i + 850));
+    for (const k of Object.keys(c)) if (/price|quant|size|unit/i.test(k)) note("Migros campo " + k, JSON.stringify(c[k]).slice(0, 850));
     if (!priced.length) fail++;
   } catch (e) { note("Migros ERRORE", e.stack || e.message); fail++; }
   for (const id of ["coop", "lidl"]) {
