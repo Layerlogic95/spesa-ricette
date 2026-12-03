@@ -23,6 +23,7 @@ const note = (t, m) => console.log(`::notice title=${t}::${String(m).replace(/\r
     const t = Date.now();
     const p = await collectMigros();
     note("Migros completo", `${p.length} prodotti, ${p.filter(x => x.price).length} con prezzo, in ${Math.round((Date.now() - t) / 1000)} s`);
+    try { require("fs").writeFileSync("/out/migros.json", JSON.stringify(p)); } catch (e) {}
     const c = storeCatalog("migros", { stores: { migros: { products: p } } });
     const real = c.items.filter(i => i.real), miss = c.items.filter(i => !i.real);
     const lines = real.map(i => `${i.id}=${i.name} ${i.pack} ${i.price}`);

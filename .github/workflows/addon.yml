@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "17 5 * * 1"   # ogni lunedì: controlla che le fonti dati funzionino ancora
 
+permissions:
+  contents: write
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -35,4 +38,14 @@ jobs:
         run: docker run --rm spesa-ricette node tools/probe.js
 
       - name: Raccolta Migros completa e abbinamento ingredienti
-        run: docker run --rm spesa-ricette node tools/probe.js full
+        run: mkdir -p out && docker run --rm -v "$PWD/out:/out" spesa-ricette node tools/probe.js full
+
+      - name: Salva i prodotti raccolti (per controllare gli abbinamenti)
+        if: github.event_name != 'schedule'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dati-test
+          name: Dati di prova (non installare)
+          prerelease: true
+          make_latest: false
+          files: out/migros.json
