@@ -1,29 +1,32 @@
 const { BASE, NOT, STORES, TEMPLATES } = require("./base");
 
-const norm = s => " " + String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ") + " ";
+const { norm, bestMatch, toks } = require("./match");
 const r05 = x => Math.round(x * 20) / 20;
+const ALLKEYS = new Set(BASE.flatMap(b => b[7].map(k => norm(k).trim()).filter(k => !k.includes(" "))));
 
-// Per ogni ingrediente base sceglie il prodotto reale del negozio (il più economico con prezzo),
-// altrimenti usa il prodotto base con prezzo stimato.
+// Per ogni ingrediente base sceglie il prodotto vero più adatto del negozio
+// (parola giusta, formato simile, prezzo plausibile); altrimenti il prodotto base con prezzo stimato.
+const cache = new Map();
 function storeCatalog(storeId, db) {
   const s = STORES.find(x => x.id === storeId) || STORES[0];
-  const live = (db?.stores?.[s.id]?.products || []).map(p => ({ ...p, n: norm(p.name) }));
+  const prods = db?.stores?.[s.id]?.products || [];
+  const ck = s.id + "|" + (db?.stores?.[s.id]?.updated || "") + "|" + prods.length;
+  if (cache.has(ck)) return cache.get(ck);
+  const live = prods.map(p => ({ ...p }));
   const out = [];
-  for (const [id, name, cat, pack, price, bt, tag, kw] of BASE) {
+  for (const b of BASE) {
+    const [id, name, cat, pack, price, bt, tag] = b;
     const est = r05(price * s.k);
-    // parole lunghe: ovunque nel nome (composti tedeschi); parole corte: solo a inizio parola
-    const keys = kw.map(k => norm(k).trim()).map(k => k.length >= 6 ? k : " " + k);
-    const hits = live.filter(p => keys.some(k => p.n.includes(k)) && !NOT.some(x => p.n.includes(x) && !keys.some(k => k.includes(x.trim()))));
-    const priced = hits.filter(p => p.price).sort((a, b) => a.price - b.price);
-    // prezzo reale plausibile: tra un terzo e 3 volte la stima
-    const good = priced.find(p => p.price > est / 3 && p.price < est * 3);
-    const pick = good || hits[0];
-    if (!pick && s.miss.includes(id)) continue;
-    out.push(pick
-      ? { id, name: pick.name, cat, pack: pick.pack || pack, price: good ? good.price : est, real: !!good, src: pick.src, tag }
+    const m = bestMatch(b, live, ALLKEYS, est);
+    if (!m && s.miss.includes(id)) continue;
+    const p = m?.p;
+    out.push(p
+      ? { id, name: p.name, cat, pack: p.pack || pack, price: p.price || est, real: !!p.price, src: p.src, tag }
       : { id, name: (s.b[bt] ? s.b[bt] + " " : "") + name, cat, pack, price: est, real: false, src: "stima", tag });
   }
-  return { store: s, items: out, liveCount: live.length };
+  const res = { store: s, items: out, liveCount: live.length };
+  cache.set(ck, res);
+  return res;
 }
 
 function buildPrompt(s, items, o) {
