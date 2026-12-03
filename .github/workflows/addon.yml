@@ -1,0 +1,35 @@
+name: Test add-on
+
+on:
+  push:
+    paths: ["spesa_ricette/**", ".github/workflows/addon.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"   # ogni lunedì: controlla che le fonti dati funzionino ancora
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Costruisci l'immagine Docker (come fa Home Assistant)
+        run: docker build -t spesa-ricette spesa_ricette
+
+      - name: Avvia il container e prova le API
+        run: |
+          mkdir -p /tmp/data
+          echo '{"access_code":"prova","migros":false,"openfoodfacts":false,"update_hour":4,"max_off_pages":1,"model":"claude-haiku-5-5","anthropic_api_key":""}' > /tmp/data/options.json
+          echo '{"lastRun":"2026-01-01T00:00:00Z","stores":{}}' > /tmp/data/products.json
+          docker run -d --name sr -p 8095:8095 -v /tmp/data:/data spesa-ricette
+          sleep 5
+          curl -sf localhost:8095/api/ping
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8095/api/status)" = "401"
+          curl -sf -H 'x-access-code: prova' localhost:8095/api/status > /dev/null
+          curl -sf -H 'x-access-code: prova' -X POST localhost:8095/api/recipes -d '{"store":"coop","meals":3,"ppl":2}' | python3 -c "import json,sys;d=json.load(sys.stdin);assert len(d['recipes'])==3;print('ricette ok, totale',d['total'])"
+          curl -sf localhost:8095/ | grep -q "Spesa Ricette"
+          echo "::notice title=Container::Immagine costruita, server e ricette funzionano"
+          docker logs sr
+
+      - name: Prova le fonti dati reali (Migros, Open Food Facts)
+        run: docker run --rm spesa-ricette node tools/probe.js

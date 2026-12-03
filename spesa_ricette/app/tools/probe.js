@@ -1,0 +1,25 @@
+// Prova veloce delle fonti dati (usata dai test automatici su GitHub).
+// Scrive i risultati come annotazioni "::notice::" di GitHub Actions.
+const { collectMigros, collectOFF } = require("../lib/collect");
+const { STORES } = require("../lib/base");
+const note = (t, m) => console.log(`::notice title=${t}::${String(m).replace(/\r?\n/g, " ").slice(0, 900)}`);
+
+(async () => {
+  let fail = 0;
+  try {
+    const dbg = {};
+    const p = await collectMigros(10, ["spaghetti", "mozzarella", "pomodori"], dbg);
+    const priced = p.filter(x => x.price);
+    note("Migros", `${p.length} prodotti, ${priced.length} con prezzo. Esempi: ` + p.slice(0, 6).map(x => `${x.name} ${x.pack} ${x.price ?? "?"}`).join(" | "));
+    note("Migros scheda grezza", JSON.stringify(dbg.card || null));
+    if (!priced.length) fail++;
+  } catch (e) { note("Migros ERRORE", e.stack || e.message); fail++; }
+  for (const id of ["coop", "lidl"]) {
+    try {
+      const p = await collectOFF(STORES.find(s => s.id === id), 1);
+      note("OpenFoodFacts " + id, `${p.length} prodotti. Esempi: ` + p.slice(0, 6).map(x => `${x.name} ${x.pack}`).join(" | "));
+      if (!p.length) fail++;
+    } catch (e) { note("OpenFoodFacts ERRORE " + id, e.message); fail++; }
+  }
+  console.log("fonti con problemi:", fail);
+})();

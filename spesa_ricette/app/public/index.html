@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e1251b">
+<title>Spesa Ricette</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131313);--ink:light-dark(#17191c,#f2f2ef);--mut:light-dark(#5d636b,#a5a9ad);--line:light-dark(#e3e3e0,#2c2c2c);--card:light-dark(#f6f5f2,#1c1c1c);--red:#e1251b;--tag:#ffd84a;--leaf:light-dark(#2f7d3a,#6cc27a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,4vw,44px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:800}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:22px;margin-bottom:12px}h3{font-size:19px}
+.top{background:var(--red);color:#fff;padding-top:env(safe-area-inset-top)}
+.top p{margin:6px 0 0;opacity:.92;max-width:60ch}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.icon{appearance:none;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:10px;min-height:44px;padding:0 12px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.stores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:18px}
+.st{appearance:none;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.12);color:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:72px;font:inherit}
+.st b{display:block;font-size:19px}.st span{font-size:13px;opacity:.88}
+.st[aria-pressed=true]{background:#fff;color:#17191c;border-color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:5px}
+input,select{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.num{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.num button{width:44px;border:0;background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.num input{border:0;text-align:center;border-radius:0;font-weight:700}
+.go{background:var(--ink);color:var(--bg);border:0;border-radius:12px;min-height:52px;padding:0 22px;font:700 17px inherit;font-family:inherit;cursor:pointer;width:100%}
+.go:disabled{opacity:.6;cursor:wait}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px inherit;font-family:inherit;cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{font-size:14px;color:var(--mut);margin-top:10px;min-height:22px}
+.err{color:var(--red);font-weight:600}
+.out{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px;align-items:start}
+.rc{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.pill{font-size:13px;padding:2px 10px;border-radius:99px;background:var(--card);white-space:nowrap}
+.pill.v{color:var(--leaf);font-weight:600}
+.rc ul{margin:0;padding-left:18px}.rc ol{margin:10px 0 0;padding-left:20px}
+.rc summary{cursor:pointer;font-weight:600;margin-top:10px;min-height:32px}
+.day{font-weight:600;font-size:13px;color:var(--red)}
+.rcpt{position:sticky;top:16px;background:var(--card);border-radius:4px;padding:20px 18px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px}
+.rcpt h2{font-family:inherit;font-size:17px;text-align:center}
+.cat{margin:14px 0 4px;font-weight:600;border-bottom:1px dashed var(--mut)}
+.it{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.it span:last-child{white-space:nowrap;text-align:right}
+.est{color:var(--mut)}
+.tot{border-top:2px solid var(--ink);margin-top:12px;padding-top:8px;font-weight:600;font-size:16px}
+.copy{margin-top:14px;width:100%;min-height:44px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mut)}
+.panel{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td.n{text-align:right;white-space:nowrap}
+.price{background:var(--tag);color:#17191c;font-weight:700;padding:0 5px;border-radius:3px;white-space:nowrap}
+dialog{border:0;border-radius:16px;padding:22px;max-width:360px;width:90vw;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+@media(max-width:820px){.out{grid-template-columns:1fr}.rcpt{position:static}}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.rc{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="band">
+  <div class="bar"><h1>Cosa cucino questa settimana?</h1><button class="icon" id="infoBtn" aria-controls="info">Dati</button></div>
+  <p>Scegli il supermercato e quanti pasti ti servono: ricette con i suoi prodotti e lo scontrino della spesa.</p>
+  <div class="stores" id="stores" role="group" aria-label="Supermercato"></div>
+</div></header>
+
+<section class="band" id="info" hidden>
+  <h2>Dati dei supermercati</h2>
+  <div id="status">Caricamento…</div>
+  <button class="copy" id="refresh" style="max-width:320px">Aggiorna i prodotti adesso</button>
+  <div class="panel"><label for="q">Cerca nei prodotti raccolti del negozio scelto</label><input id="q" placeholder="es. mozzarella"><div id="qres" style="margin-top:10px"></div></div>
+</section>
+
+<section class="band">
+  <div class="ctl">
+    <div><label for="meals">Pasti</label><div class="num"><button type="button" data-n="meals" data-d="-1" aria-label="Meno pasti">−</button><input id="meals" type="number" min="1" max="14" value="5" inputmode="numeric"><button type="button" data-n="meals" data-d="1" aria-label="Più pasti">+</button></div></div>
+    <div><label for="ppl">Persone</label><div class="num"><button type="button" data-n="ppl" data-d="-1" aria-label="Meno persone">−</button><input id="ppl" type="number" min="1" max="8" value="2" inputmode="numeric"><button type="button" data-n="ppl" data-d="1" aria-label="Più persone">+</button></div></div>
+    <div><label for="time">Tempo massimo</label><select id="time"><option value="20">20 minuti</option><option value="30">30 minuti</option><option value="45" selected>45 minuti</option><option value="90">Senza limite</option></select></div>
+    <div><label for="budget">Budget (CHF, facoltativo)</label><input id="budget" type="number" min="0" step="5" placeholder="es. 80" inputmode="decimal"></div>
+  </div>
+  <div style="margin-top:14px"><label>Alimentazione</label><div class="sw" id="diet" role="group" aria-label="Alimentazione"></div></div>
+  <div class="row2">
+    <div><label for="excl">Da evitare</label><input id="excl" placeholder="es. funghi, pesce, piccante"></div>
+    <div><label for="wish">Desideri</label><input id="wish" placeholder="es. piatti per bambini, un risotto"></div>
+  </div>
+  <div style="margin-top:18px"><button class="go" id="go">Genera le ricette</button><div class="prog" id="prog" aria-live="polite"></div></div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="out">
+    <div id="recipes"><div class="empty">Le ricette compariranno qui.</div></div>
+    <aside class="rcpt" id="rcpt" aria-label="Lista della spesa"><h2>LISTA DELLA SPESA</h2><p style="text-align:center;color:var(--mut)">Vuota</p></aside>
+  </div>
+</section>
+
+<dialog id="codeDlg"><form method="dialog" id="codeForm"><h3>Codice d'accesso</h3><p style="color:var(--mut);font-size:14px">È quello impostato nelle opzioni dell'add-on.</p><input id="codeIn" type="password" autocomplete="current-password" required><button class="go" style="margin-top:12px">Entra</button><p class="err" id="codeErr"></p></form></dialog>
+
+<script>
+{
+const STORES=[{id:"migros",name:"Migros",sub:"M-Budget, M-Classic"},{id:"coop",name:"Coop",sub:"Prix Garantie, Qualité & Prix"},{id:"denner",name:"Denner",sub:"Marca Denner"},{id:"aldi",name:"Aldi Suisse",sub:"Cucina Nobile, Milsani"},{id:"lidl",name:"Lidl Svizzera",sub:"Combino, Milbona"},{id:"volg",name:"Volg",sub:"Negozio di paese"}];
+const DIETS=[["all","Tutto"],["veg","Vegetariano"],["vegan","Vegano"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chf=n=>"CHF "+(+n).toFixed(2);
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let st=Object.assign({store:"migros",diet:"all"},ls.get("ricette-st",{}));
+let code=ls.get("ricette-code","");
+const F=["meals","ppl","time","budget","excl","wish"];
+F.forEach(k=>{if(st[k]!=null)$(k).value=st[k]});
+const save=()=>{F.forEach(k=>st[k]=$(k).value);ls.set("ricette-st",st)};
+
+async function api(p,opt={}){
+  const r=await fetch("api/"+p,{...opt,headers:{"content-type":"application/json","x-access-code":code,...(opt.headers||{})}});
+  if(r.status===401){await askCode(true);return api(p,opt)}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"Errore "+r.status);
+  return j;
+}
+function askCode(wrong){return new Promise(ok=>{$("codeErr").textContent=wrong&&code?"Codice errato.":"";$("codeDlg").showModal();$("codeForm").onsubmit=()=>{code=$("codeIn").value;ls.set("ricette-code",code);ok()}})}
+
+function drawStores(){
+  $("stores").innerHTML=STORES.map(s=>`<button class="st" data-s="${s.id}" aria-pressed="${s.id===st.store}"><b>${esc(s.name)}</b><span>${esc(s.sub)}</span></button>`).join("");
+  $("diet").innerHTML=DIETS.map(([k,l])=>`<button type="button" data-d="${k}" aria-pressed="${k===st.diet}">${l}</button>`).join("");
+}
+$("stores").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;st.store=b.dataset.s;save();drawStores();if(!$("info").hidden)search()});
+$("diet").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;st.diet=b.dataset.d;save();drawStores()});
+document.querySelectorAll(".num button").forEach(b=>b.addEventListener("click",()=>{const i=$(b.dataset.n);i.value=Math.min(+i.max,Math.max(+i.min,(+i.value||0)+ +b.dataset.d));save()}));
+F.forEach(k=>$(k).addEventListener("change",save));
+
+// ---------- stato dati ----------
+const fmt=d=>d?new Date(d).toLocaleString("it-CH",{dateStyle:"short",timeStyle:"short"}):"mai";
+let poll=null;
+async function status(){
+  try{
+    const s=await api("status");
+    $("status").innerHTML=`<p>Ultimo aggiornamento: <b>${fmt(s.lastRun)}</b>${s.running?` · <b>in corso</b>: ${esc(s.progress)}`:""}<br>Ricette: <b>${s.claude?"Claude":"ricette di riserva"}</b> (${s.claude?"chiave impostata":"nessuna chiave Claude nelle opzioni"}) · versione ${esc(s.version)}</p>
+    <table><thead><tr><th>Negozio</th><th>Fonti</th><th style="text-align:right">Prodotti</th></tr></thead><tbody>${s.stores.map(x=>`<tr><td>${esc(x.name)}</td><td>${Object.entries(x.sources).map(([k,v])=>esc(k)+": "+v).join(", ")||"—"}${x.errors.length?`<br><span class="err">${x.errors.map(esc).join("<br>")}</span>`:""}</td><td class="n">${x.count}</td></tr>`).join("")}</tbody></table>
+    <p style="color:var(--mut);font-size:13px">Migros: prezzi da migros.ch. Altre catene: prodotti da Open Food Facts, prezzi stimati. Le voci con prezzo stimato sono in grigio nello scontrino.</p>`;
+    clearTimeout(poll);if(s.running)poll=setTimeout(status,5000);
+  }catch(e){$("status").innerHTML=`<p class="err">${esc(e.message)}</p>`}
+}
+$("infoBtn").addEventListener("click",()=>{const h=$("info").hidden=!$("info").hidden;if(!h){status()}});
+$("refresh").addEventListener("click",async e=>{e.target.disabled=true;try{await api("refresh",{method:"POST"});setTimeout(status,800)}catch(err){alertMsg(err.message)}e.target.disabled=false});
+let qt;$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(search,300)});
+async function search(){const q=$("q").value.trim();if(q.length<2){$("qres").innerHTML="";return}
+  try{const r=await api(`search?store=${st.store}&q=${encodeURIComponent(q)}`);$("qres").innerHTML=r.items.length?`<table><tbody>${r.items.map(p=>`<tr><td>${esc(p.name)} <span class="est">${esc(p.pack)}</span></td><td class="n">${p.price?`<span class="price">${(+p.price).toFixed(2)}</span>`:'<span class="est">—</span>'}</td></tr>`).join("")}</tbody></table>`:"<p class='est'>Nessun prodotto trovato.</p>"}catch(e){$("qres").textContent=e.message}}
+function alertMsg(m){$("prog").innerHTML=`<span class="err">${esc(m)}</span>`}
+
+// ---------- ricette ----------
+$("go").addEventListener("click",async()=>{
+  save();const btn=$("go");btn.disabled=true;$("prog").textContent="Sto creando le ricette… (con Claude ci vogliono 20-60 secondi)";
+  try{const r=await api("recipes",{method:"POST",body:JSON.stringify({store:st.store,diet:st.diet,meals:$("meals").value,ppl:$("ppl").value,time:$("time").value,budget:$("budget").value,excl:$("excl").value,wish:$("wish").value})});
+    render(r);$("prog").textContent=(r.mode==="local"?"Ricette di riserva (nessuna chiave Claude). ":"")+(r.warning||"");
+  }catch(e){alertMsg(e.message)}
+  btn.disabled=false;
+});
+function render(r){
+  const byId=Object.fromEntries(r.catalog.map(p=>[p.id,p])),dl={vegan:"Vegano",veg:"Vegetariano",all:""},o=r.options;
+  if(!r.recipes.length){$("recipes").innerHTML=`<div class="empty">Nessuna ricetta trovata: allenta i filtri e riprova.</div>`;return}
+  $("recipes").innerHTML=`<h2>${r.recipes.length} ricette da ${esc(r.store.name)}</h2>`+r.recipes.map((x,i)=>`<article class="rc"><div class="day">Pasto ${i+1}</div><h3>${esc(x.title)}</h3>
+  <div class="meta"><span class="pill">${esc(x.minutes)} min</span><span class="pill">${o.ppl} ${o.ppl>1?"persone":"persona"}</span>${dl[x.diet]?`<span class="pill v">${dl[x.diet]}</span>`:""}</div>
+  <ul>${x.ingredients.map(i=>`<li>${esc(byId[i.id]?.name)} — ${esc(i.amount)}</li>`).join("")}<li>Sale, pepe, acqua</li></ul>
+  <details><summary>Preparazione</summary><ol>${(x.steps||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details></article>`).join("");
+  const g={};r.list.forEach(l=>(g[l.cat]=g[l.cat]||[]).push(l));
+  $("rcpt").innerHTML=`<h2>${esc(r.store.name.toUpperCase())}</h2><div style="text-align:center;color:var(--mut)">Lista della spesa · ${r.recipes.length} pasti</div>`+
+    Object.entries(g).map(([k,v])=>`<div class="cat">${esc(k)}</div>`+v.map(l=>`<div class="it${l.real?"":" est"}"><span>${l.qty}× ${esc(l.name)} ${esc(l.pack)}</span><span>${(l.qty*l.price).toFixed(2)}</span></div>`).join("")).join("")+
+    `<div class="it tot"><span>TOTALE STIMATO</span><span>${chf(r.total)}</span></div>${o.budget&&r.total>o.budget?`<div class="err" style="margin-top:6px">Sopra il budget di ${chf(o.budget)}</div>`:""}
+    <div class="est" style="font-size:12px;margin-top:8px">In grigio: prezzo stimato. Nero: prezzo letto dal sito del negozio.</div><button class="copy" id="cp">Copia la lista</button>`;
+  $("cp").addEventListener("click",async e=>{const t=`Spesa ${r.store.name}\n`+r.list.map(l=>`- ${l.qty}x ${l.name} ${l.pack}`).join("\n")+`\nTotale stimato: ${chf(r.total)}`;e.target.textContent=await copyText(t)?"Copiata ✓":"Copia non riuscita"});
+}
+// copia: app Android, poi browser sicuro (https), poi metodo vecchio (funziona anche su http)
+async function copyText(t){
+  if(window.AndroidApp){try{AndroidApp.copy(t);return true}catch(e){}}
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}
+}
+if(window.AndroidApp){const b=document.createElement("button");b.className="copy";b.style.maxWidth="320px";b.textContent="Cambia indirizzo del server";b.addEventListener("click",()=>AndroidApp.changeServer());$("refresh").after(b)}
+drawStores();
+api("last").then(r=>{if(r&&r.recipes)render(r)}).catch(()=>{});
+if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>

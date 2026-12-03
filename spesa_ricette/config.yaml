@@ -1,0 +1,32 @@
+name: Spesa Ricette
+version: "1.0.0"
+slug: spesa_ricette
+description: Ricette con i prodotti dei supermercati svizzeri (Migros, Coop, Denner, Aldi, Lidl, Volg) e lista della spesa. App separata, con porta sua.
+url: https://github.com/Layerlogic95/spesa-ricette
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+ports:
+  8095/tcp: 8095
+ports_description:
+  8095/tcp: App Spesa Ricette (web e Android)
+webui: "http://[HOST]:[PORT:8095]"
+options:
+  anthropic_api_key: ""
+  model: claude-haiku-5-5
+  access_code: ""
+  update_hour: 4
+  migros: true
+  openfoodfacts: true
+  max_off_pages: 20
+schema:
+  anthropic_api_key: password?
+  model: str
+  access_code: password?
+  update_hour: int(0,23)
+  migros: bool
+  openfoodfacts: bool
+  max_off_pages: int(1,100)

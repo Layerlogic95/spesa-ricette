@@ -1,0 +1,11 @@
+{
+  "name": "spesa-ricette",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ricette dai prodotti dei supermercati svizzeri, add-on Home Assistant",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "migros-api-wrapper": "1.1.37"
+  }
+}
