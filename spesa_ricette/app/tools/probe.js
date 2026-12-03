@@ -18,6 +18,18 @@ const note = (t, m) => console.log(`::notice title=${t}::${String(m).replace(/\r
     for (const k of Object.keys(c)) if (/price|quant|size|unit/i.test(k)) note("Migros campo " + k, JSON.stringify(c[k]).slice(0, 850));
     if (!priced.length) fail++;
   } catch (e) { note("Migros ERRORE", e.stack || e.message); fail++; }
+  if (process.argv[2] === "full") {
+    const { storeCatalog } = require("../lib/recipes");
+    const t = Date.now();
+    const p = await collectMigros();
+    note("Migros completo", `${p.length} prodotti, ${p.filter(x => x.price).length} con prezzo, in ${Math.round((Date.now() - t) / 1000)} s`);
+    const c = storeCatalog("migros", { stores: { migros: { products: p } } });
+    const real = c.items.filter(i => i.real), miss = c.items.filter(i => !i.real);
+    const lines = real.map(i => `${i.id}=${i.name} ${i.pack} ${i.price}`);
+    for (let i = 0; i < lines.length; i += 12) note("Abbinati " + i, lines.slice(i, i + 12).join(" | "));
+    note("Senza prezzo vero", miss.map(i => i.id).join(", "));
+    return;
+  }
   for (const id of ["coop", "lidl"]) {
     try {
       const p = await collectOFF(STORES.find(s => s.id === id), 1);

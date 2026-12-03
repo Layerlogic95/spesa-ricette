@@ -33,3 +33,6 @@ jobs:
 
       - name: Prova le fonti dati reali (Migros, Open Food Facts)
         run: docker run --rm spesa-ricette node tools/probe.js
+
+      - name: Raccolta Migros completa e abbinamento ingredienti
+        run: docker run --rm spesa-ricette node tools/probe.js full

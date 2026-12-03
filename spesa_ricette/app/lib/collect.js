@@ -37,7 +37,7 @@ const str = v => (typeof v === "string" ? v : v && typeof v === "object" ? (v.na
 
 // ---------- Migros ----------
 const MIGROS_QUERIES = [
-  ...BASE.map(b => b[1]),
+  ...BASE.map(b => b[1]), ...BASE.map(b => b[7][0]),
   "verdura", "frutta", "insalata", "formaggio", "formaggio fresco", "carne di manzo", "carne di maiale", "pollo",
   "pesce", "salumi", "pasta", "riso", "legumi", "surgelati verdura", "sughi pronti", "spezie", "erbe aromatiche",
   "yogurt", "pane", "uova", "tofu", "piatti pronti", "farina", "olio", "aceto", "brodo", "conserve"
@@ -66,7 +66,9 @@ async function collectMigros(maxPerQuery = 40, queries = MIGROS_QUERIES, debug =
       for (const c of arr) {
         const name = str(c.name) || str(c.title);
         if (!name) continue;
-        const price = deepPrice(c.offer || c);
+        const op = c.offer?.price || {};
+        if (c.offer?.isVariableWeight) continue; // prezzo al peso: non è il prezzo di una confezione
+        const price = op.effectiveValue ?? op.advertisedValue ?? deepPrice(c.offer || c);
         out.push({
           id: "mg-" + (c.migrosId || c.uid || c.id || name),
           name: [str(c.brand) || str(c.brandLine), name].filter(Boolean).join(" ").trim(),
